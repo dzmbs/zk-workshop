@@ -1,0 +1,653 @@
+% Zero-Knowledge Workshop 2026
+% Ivan Vani - Decenter R&D
+
+\documentclass{beamer}
+
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{amsmath}
+
+\mode<presentation>
+{
+  \usetheme{default}
+  \usecolortheme{default}
+  \usefonttheme{default}
+  \setbeamertemplate{caption}[numbered]
+  \setbeamertemplate{navigation symbols}{}
+}
+
+\title{Zero-Knowledge Applications Workshop}
+\subtitle{From Theory to Practice}
+\author{Ivan Vani}
+\institute{Decenter R\&D}
+\date{\today}
+
+\begin{document}
+
+%==============================================================================
+% TITLE SLIDE
+%==============================================================================
+\begin{frame}
+  \titlepage
+\end{frame}
+
+%==============================================================================
+% WHAT WE'LL COVER TODAY
+%==============================================================================
+\begin{frame}{What We'll Cover Today}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{1. Why ZK, Why Now?}
+    \begin{itemize}
+      \item Current state of ZK technology
+      \item Major use cases and projects
+      \item Industry adoption
+    \end{itemize}
+
+    \vspace{1em}
+
+    \textbf{2. Applications Landscape}
+    \begin{itemize}
+      \item Privacy \& Finance
+      \item Identity, zkTLS \& AI
+      \item Scaling \& Infrastructure
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{3. Development Resources}
+    \begin{itemize}
+      \item Programming languages
+      \item Development environment
+      \item Testing and deployment
+    \end{itemize}
+
+    \vspace{1em}
+
+    \textbf{4. Implementation Deep-Dive}
+    \begin{itemize}
+      \item Circuit design
+      \item Smart contract integration
+      \item Hands-on: Build a mixer
+    \end{itemize}
+  \end{columns}
+
+  \vspace{1.5em}
+  \centering
+  \textit{5 hours. Theory + Practice. You will write circuits today.}
+\end{frame}
+
+%==============================================================================
+% OUTLINE
+%==============================================================================
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+%==============================================================================
+% SECTION 1: WHY ZK, WHY NOW?
+%==============================================================================
+\section{Why ZK, Why Now?}
+
+\begin{frame}{2026 is the Year of ZK}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{figure}
+      \includegraphics[width=0.95\textwidth,height=0.36\textheight,keepaspectratio]{figures/trend_a16z.png}
+    \end{figure}
+    \vspace{-0.5em}
+    \begin{figure}
+      \includegraphics[width=0.95\textwidth,height=0.36\textheight,keepaspectratio]{figures/trend_flashprove.png}
+    \end{figure}
+
+    \column{0.5\textwidth}
+    \begin{figure}
+      \includegraphics[width=0.95\textwidth,height=0.36\textheight,keepaspectratio]{figures/trend_tate.png}
+    \end{figure}
+    \vspace{-0.5em}
+    \begin{figure}
+      \includegraphics[width=0.95\textwidth,height=0.36\textheight,keepaspectratio]{figures/trend_sherif.png}
+    \end{figure}
+  \end{columns}
+
+  \vspace{0.5em}
+  \centering
+  \small\textit{a16z, crypto twitter, Andrew Tate --- and now Anthropic.}
+\end{frame}
+
+\begin{frame}{Why ZK, Why Now?}
+  \begin{block}{1. The Tech is Finally Ready}
+    \begin{itemize}
+      \item Proof generation: 16 min $\rightarrow$ 16 sec (Ethereum blocks)
+      \item Runs on consumer hardware (not 128GB RAM machines)
+      \item Multiple production-ready languages and frameworks
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{2. The Demand is Real}
+    \begin{itemize}
+      \item DeFi growing --- but public chains = MEV, frontrunning, no privacy
+      \item Your whole financial history visible to anyone
+      \item Institutions can't use transparent chains for sensitive ops
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{3. Use Cases Expanding}
+    \begin{itemize}
+      \item \textbf{Blockchain:} privacy, scaling, identity (our focus today)
+      \item \textbf{zkML:} prove AI inference correct without revealing model
+      \item \textbf{zkTLS:} prove web data without revealing content
+    \end{itemize}
+  \end{block}
+
+  \centering
+  \small\textit{Today we focus on blockchain --- most production ZK apps are here.}
+\end{frame}
+
+%==============================================================================
+% SECTION 2: APPLICATIONS LANDSCAPE
+%==============================================================================
+\section{Applications Landscape}
+
+\begin{frame}{Privacy \& Finance}
+  \small
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{Privacy (Classic)}
+    \begin{itemize}
+      \item \textbf{Tornado Cash} --- the OG mixer
+      \item \textbf{Privacy Pools} --- compliant Tornado
+      \item \textbf{Railgun} --- ``Tornado on steroids''
+      \item \textbf{Aztec} --- private smart contracts
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{ZK Finance (New)}
+    \begin{itemize}
+      \item \textbf{Lighter} --- verifiable orderbook
+      \item \textbf{zkP2P} --- trustless fiat ramps
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.3em}
+
+  \begin{block}{Lighter: Verifiable Perpetuals Exchange}
+    Custom ZK-rollup on Ethereum with Plonky2 circuits.\\
+    Proves every order match, liquidation, and risk check is correct.\\
+    CEX-level latency (sub-5ms), but math guarantees fair execution.
+  \end{block}
+
+  \begin{block}{zkP2P: Fiat On/Offramps}
+    Prove you sent a Venmo/Revolut payment without revealing details.\\
+    Uses zkTLS to verify real payment happened. Under 60 seconds.
+  \end{block}
+\end{frame}
+
+\begin{frame}{zkTLS: Bringing Web2 Data to Web3}
+  \textbf{The Problem:} How do you prove something happened on a website?
+
+  \vspace{0.5em}
+
+  \textbf{The Solution:} zkTLS --- prove HTTPS responses without revealing content.
+
+  \vspace{1em}
+
+  \begin{block}{Key Projects}
+    \begin{itemize}
+      \item \textbf{TLSNotary} --- MPC-based, open source, well-audited
+      \item \textbf{Reclaim Protocol} --- HTTPS proxy model, easy integration
+      \item \textbf{zkPass, Opacity} --- alternative implementations
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{Use Cases}
+    \begin{itemize}
+      \item Prove bank balance without showing account details
+      \item Verify identity from government site
+      \item Fiat on/offramps (zkP2P uses this)
+      \item AI agents verifying API responses
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+  \centering
+  \textit{Bridge between Web2 and Web3 --- very hot topic right now.}
+\end{frame}
+
+\begin{frame}{AI: Provable \& Private Inference}
+  \textbf{Two questions:} Which model answered me? Who saw my prompt?
+
+  \vspace{0.5em}
+
+  \begin{block}{Provable inference (ZK): which model answered}
+    \begin{itemize}
+      \item Provider commits to its weights, proves each answer used them
+      \item \textbf{Anthropic FlashProve} (Nov 2026): 400B model on 1 GPU,\\
+            $\sim$70--95$\times$ slower, research prototype
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.3em}
+
+  \begin{block}{Private inference (TEE, hardware): nobody sees my prompt}
+    \begin{itemize}
+      \item Chip encrypts memory, signs ``real chip, running this code''
+      \item Shipping: Apple, Google, Meta, Venice
+      \item Trust: Intel / AMD / NVIDIA keys (TEE.fail: $<$\$1k attack)
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.3em}
+  \centering
+  \small\textit{ZK checks chip signatures on-chain: Automata (full), TikTok (partial)}
+\end{frame}
+
+\begin{frame}{Identity}
+  \begin{block}{The Over-sharing Problem}
+    To prove you're 18+, you show your entire ID card.
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{2026: EU picks ZK for age verification}
+    \begin{itemize}
+      \item EU age-verification app: prove ``over 18'', nothing else
+      \item Prover: \textbf{Google's Longfellow ZK} (open source)
+      \item Google Wallet: EU ID + age checks in Android / Chrome
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{columns}
+    \column{0.33\textwidth}
+    \textbf{Privado ID}\\
+    \small{(ex Polygon ID)}\\
+    \small{Selective disclosure}
+
+    \column{0.33\textwidth}
+    \textbf{Semaphore}\\
+    \small{Anonymous group membership}
+
+    \column{0.33\textwidth}
+    \textbf{World ID}\\
+    \small{Proof of personhood}
+  \end{columns}
+
+  \vspace{1em}
+
+  \centering
+  \textit{Catch: you still trust whoever issues the credential.}
+\end{frame}
+
+\begin{frame}{Scaling: ZK Rollups}
+  \textbf{The Blockchain Trilemma:} Can't have decentralization, security, AND scalability.
+
+  \vspace{0.5em}
+
+  \textbf{ZK Rollups:} Execute off-chain, prove on-chain. Get all three.
+
+  \vspace{1em}
+
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{EVM-Compatible}
+    \begin{itemize}
+      \item \textbf{zkSync Era} --- compiles Solidity to custom bytecode
+      \item \textbf{Polygon zkEVM} --- full EVM compatibility
+      \item \textbf{Scroll} --- native zkEVM
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{Non-EVM}
+    \begin{itemize}
+      \item \textbf{StarkNet} --- Cairo language
+      \item Optimized for ZK efficiency
+      \item Different tradeoffs
+    \end{itemize}
+  \end{columns}
+
+  \vspace{1em}
+
+  \begin{block}{2026 Update}
+    Focus moved from speed to security.\\
+    EF targets: 100-bit security (was due May 2026) $\rightarrow$ 128-bit (early Dec 2026).\\
+    Nov 2026: teams are still finishing the 100-bit step.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Ethereum Snarkification: Why?}
+  \begin{block}{The Current Problem}
+    \begin{itemize}
+      \item Today: Validators must \textbf{re-execute every block} to verify state
+      \item This is slow and requires powerful hardware
+      \item Limits how much we can scale throughput
+      \item High barrier to run a validator node
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{The ZK Solution (Justin Drake's Beam Chain)}
+    \begin{itemize}
+      \item Instead of re-execution: validators just \textbf{verify a ZK proof}
+      \item Proof says ``this state transition is correct'' --- no need to redo work
+      \item Enables faster block times (4s instead of 12s)
+      \item Lower hardware requirements for validators
+      \item Path to post-quantum security
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \centering
+  \textit{Ethereum moves from PoW $\rightarrow$ PoS $\rightarrow$ ZK era.}
+\end{frame}
+
+\begin{frame}{Ethereum Snarkification: Progress}
+  \begin{block}{Ethproofs (ethproofs.org)}
+    Coordination layer for zkVM ecosystem. Tracks who's proving what.
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{The Numbers}
+    \begin{itemize}
+      \item 2025: 16 minutes $\rightarrow$ 16 seconds, on 16 GPUs
+      \item Nov 2026: real-time on \textbf{2$\times$ RTX 5090} ($\sim$\$4k of GPUs)
+      \item Best team (ZisK): \textbf{100\%} of blocks proven in real time
+      \item Cost: $\sim$\textbf{\$0.002 per block}
+      \item 5+ teams proving live: ZisK, Airbender, Pico, OpenVM, zkDTVM
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{Roadmap}
+    Speed (done) $\rightarrow$ \textbf{Security (now)} $\rightarrow$ Delayed proving
+    $\rightarrow$ Mandatory proving $\rightarrow$ Enshrined proofs
+  \end{block}
+\end{frame}
+
+\begin{frame}{Bitcoin Gets Smart: BitVM}
+  \begin{block}{Why BitVM?}
+    \begin{itemize}
+      \item Bitcoin Script is limited --- can't verify arbitrary computation
+      \item \textbf{Goal:} use BTC in DeFi without trusting bridges or custodians
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+
+  \begin{block}{The Trick: Groth16 Verifier in Bitcoin Script}
+    \begin{itemize}
+      \item Proof is tiny ($\sim$300 bytes), verifier is huge ($\sim$1 GB Script)
+      \item Split verifier into $\sim$1000 chunks, commit to all with Taproot
+      \item Optimistic: only if someone disputes, run ONE chunk on-chain to prove fraud
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{BitVM Evolution}
+  \begin{center}
+  \begin{tabular}{l|c|c|c}
+    & \textbf{BitVM1} & \textbf{BitVM2} & \textbf{BitVM3} \\
+    \hline
+    Approach & Binary search & SNARK verify & Garbled circuits \\
+    Dispute txs & $\sim$70 & 3 & 2--3 \\
+    On-chain cost & High & $\sim$\$16K & $\sim$\$100 \\
+    Resolution time & Weeks & 1--2 weeks & Days \\
+  \end{tabular}
+  \end{center}
+
+  \vspace{1em}
+
+  \begin{block}{What This Enables}
+    \begin{itemize}
+      \item Trustless BTC-backed loans on Ethereum
+      \item BTC collateral for DeFi without wrapping
+      \item ZK rollups settling proofs to Bitcoin (Citrea, Alpen Labs)
+      \item Native BTC never leaves Bitcoin --- just locked in vaults
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5em}
+  \centering
+  \textit{Bitcoin finally gets programmability --- through ZK proofs.}
+\end{frame}
+
+\begin{frame}{Pearl: AI Bitcoin?}
+  \small
+  \textbf{Idea:} proof-of-work = AI math (matrix multiplication), not SHA-256
+
+  \vspace{0.5em}
+
+  \begin{block}{Mining}
+    \begin{itemize}
+      \item Commit to matrices $A$, $B$ (Merkle roots)
+      \item Add random noise $E$, $F$ (seeded by the block header), multiply $(A+E)\cdot(B+F)$ on GPU
+      \item Hash each output tile: \textbf{BLAKE3(tile, key from header) $\leq$ target}
+      \item Bitcoin: SHA256(header + nonce) $\leq$ target --- the tile is the nonce
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.3em}
+
+  \begin{block}{Where ZK comes in}
+    \begin{itemize}
+      \item Nodes can't redo the multiplication --- they don't have $A$, $B$
+      \item Block carries a proof: winning tile comes from $A$, $B$,\\
+            was computed correctly, and hashes under the target
+      \item plonky2 + starky: hash-based, no trusted setup, ZK hides $A$, $B$
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{General Purpose: zkVMs}
+  \textbf{The Goal:} Write normal code, get ZK proofs. No circuit expertise needed.
+
+  \vspace{1em}
+
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{RISC Zero}
+    \begin{itemize}
+      \item RISC-V based zkVM
+      \item Write in Rust
+      \item General purpose computation
+      \item Production ready
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{SP1 (Succinct)}
+    \begin{itemize}
+      \item Also RISC-V based
+      \item Focus on performance
+      \item Growing ecosystem
+      \item Used by many teams
+    \end{itemize}
+  \end{columns}
+
+  \vspace{1em}
+
+  \begin{block}{Why This Matters}
+    \begin{itemize}
+      \item No need to learn Circom, Cairo, or other DSLs
+      \item Existing Rust code can become provable
+      \item Lowers barrier to entry significantly
+      \item ``Just works'' for most use cases
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Key Takeaway}
+  \centering
+  \Large
+
+  \vspace{2em}
+
+  ZK moved from ``interesting research''\\
+  to ``production infrastructure.''
+
+  \vspace{2em}
+
+  \normalsize
+  The question is no longer\\
+  \textbf{``will it work?''}\\
+  but\\
+  \textbf{``where to apply it?''}
+\end{frame}
+
+%==============================================================================
+% SECTION 3: DEVELOPMENT RESOURCES AND TOOLS
+%==============================================================================
+\section{Development Resources}
+
+\begin{frame}{ZK Languages Landscape (2026)}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{Circuit DSLs}
+    \begin{itemize}
+      \item \textbf{Circom} --- battle-tested, 1.6k GitHub stars
+      \item \textbf{Noir} --- Rust-like, rising fast (600+ projects)
+      \item \textbf{Cairo} --- STARKs, powers StarkNet/dYdX
+    \end{itemize}
+
+    \vspace{0.5em}
+
+    \textbf{zkVMs (write Rust, get proofs)}
+    \begin{itemize}
+      \item \textbf{SP1} --- fastest, 4/10 ethproofs clusters
+      \item \textbf{RISC Zero} --- mature, smaller proofs
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{What's hot in 2025/26?}
+    \begin{itemize}
+      \item Noir 1.0 released --- big push from Aztec
+      \item SP1 proving Ethereum blocks in real-time
+      \item Circom still dominates production apps
+    \end{itemize}
+
+    \vspace{0.5em}
+
+    \textbf{Today: Circom}
+    \begin{itemize}
+      \item Tornado Cash, Semaphore, Privado ID
+      \item Most examples and tutorials
+      \item Best for learning ZK concepts
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Resources}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{block}{Learning ZK}
+      \begin{itemize}
+        \item \textbf{RareSkills ZK Book}\\
+          \small\url{rareskills.io/zk-book}
+        \item \textbf{MoonMath Manual}\\
+          \small\url{github.com/LeastAuthority/moonmath-manual}
+        \item \textbf{UC Berkeley ZK Course}\\
+          \small\url{rdi.berkeley.edu/zk-learning}
+      \end{itemize}
+    \end{block}
+
+    \column{0.5\textwidth}
+    \begin{block}{Awesome Lists}
+      \begin{itemize}
+        \item \textbf{Awesome ZK Proofs}\\
+          \small\url{floatingpragma.io/awesome-zk-proofs}
+        \item \textbf{Awesome ZKP Security}\\
+          \small\url{github.com/StefanosChaliasos/Awesome-ZKP-Security}
+      \end{itemize}
+    \end{block}
+
+    \vspace{0.5em}
+
+    \begin{block}{Circom Specific}
+      \begin{itemize}
+        \item \textbf{Circom docs}: \small\url{docs.circom.io}
+        \item \textbf{circomlib}: standard components
+        \item \textbf{hardhat-zkit}: testing framework
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+% SECTION 4: IMPLEMENTATION DEEP-DIVE
+%==============================================================================
+\section{Implementation Deep-Dive}
+
+\begin{frame}{Hands-on: Tornado Cash Circuits}
+  \centering
+  \Large
+  \textbf{Let's build Tornado Cash}
+
+  \vspace{1em}
+
+  \normalsize
+  Famous project, got sanctioned, but the tech is everywhere.\\
+  Semaphore, Railgun, and many others use the same building blocks.
+
+  \vspace{1.5em}
+
+  \begin{block}{What You'll Do}
+    \begin{itemize}
+      \item Implement 4 circuit components (building blocks)
+      \item Each has tests --- your goal is to make them pass
+      \item Solutions available if you get stuck
+    \end{itemize}
+  \end{block}
+
+  \vspace{1em}
+
+  \begin{block}{Get Started}
+    \begin{enumerate}
+      \item Fork: \textbf{\url{github.com/vaniiiii/zk-workshop}}
+      \item Read the README
+      \item Implement circuits in \texttt{circuits/lib/}
+      \item Run \texttt{npx hardhat test} as you go
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+%==============================================================================
+% WRAP UP
+%==============================================================================
+\section{Wrap Up}
+
+\begin{frame}{Questions?}
+  \centering
+  \Large
+
+  \vspace{2em}
+
+  \textbf{Workshop repo:}\\
+  \url{github.com/vaniiiii/zk-workshop}
+
+  \vspace{2em}
+
+  \normalsize
+  Resources slide has all the links.\\
+  Fork the repo, read the README, pass the tests.
+
+  \vspace{2em}
+
+  \Large
+  \textbf{Questions?}
+\end{frame}
+
+\end{document}
