@@ -87,8 +87,8 @@ You can choose between two setup methods:
 
 ### Requirements:
 
-- [Node.js >= 18](https://nodejs.org/en/download/package-manager)
-- [Circom](https://docs.circom.io/getting-started/installation/)
+- [Node.js](https://nodejs.org/en/download) 22, 24 or 26 (any current LTS)
+- Git
 - Basic familiarity with terminal
 - Basic understanding of:
   - Cryptographic hash functions
@@ -98,11 +98,11 @@ You can choose between two setup methods:
 
 ```bash
 # Clone the repository
-git clone https://github.com/vaniiiii/zk-workshop
+git clone https://github.com/dzmbs/zk-workshop
 cd zk-workshop
 
 # Install dependencies
-npm install
+npm ci
 
 # Verify installation
 npx hardhat help
@@ -110,11 +110,11 @@ npx hardhat zkit
 npx hardhat compile
 npx hardhat zkit compile
 npx hardhat clean
-
-# Verify Circom installation
-circom --help
-circom --version
 ```
+
+You don't need to install Circom yourself: the hardhat-zkit plugin downloads the
+right compiler (v2.2.2) on the first `npx hardhat zkit compile`. If you want it
+anyway, see the [Circom installation guide](https://github.com/iden3/circom/blob/master/mkdocs/docs/getting-started/installation.md).
 
 ## Option B: Docker Setup (Recommended for Windows)
 
@@ -128,8 +128,14 @@ circom --version
 
 ```bash
 # Clone the repository
-git clone https://github.com/vaniiiii/zk-workshop
+git clone https://github.com/dzmbs/zk-workshop
 cd zk-workshop
+```
+
+Pull the image (do this before the workshop, it's a few hundred MB):
+
+```bash
+docker pull vani0xff/zk-workshop
 ```
 
 Start Docker container:
@@ -158,10 +164,11 @@ docker run -it --rm -v C:\full\path\to\workshop:/workspace vani0xff/zk-workshop 
 - Run all commands in the Docker terminal
 - To exit Docker: type `exit`
 - To restart: run the docker run command again
-- Verify setup inside Docker container:
+- The first time, install dependencies inside the container, then verify:
   ```bash
-  circom --help
+  npm ci
   circom --version
+  npx hardhat zkit compile
   ```
 
 # Background 🎯

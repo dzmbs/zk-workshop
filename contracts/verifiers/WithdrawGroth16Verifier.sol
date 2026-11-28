@@ -5,6 +5,9 @@
 pragma solidity >=0.7.0 <0.9.0;
 
 contract WithdrawGroth16Verifier {
+    // @dev scalar field size
+    uint256 public constant SCALAR_FIELD_SIZE =
+        21888242871839275222246405745257275088548364400416034343698204186575808495617;
     /// @dev base field size
     uint256 public constant BASE_FIELD_SIZE =
         21888242871839275222246405745257275088696311157297823662689037894645226208583;
@@ -31,34 +34,33 @@ contract WithdrawGroth16Verifier {
     uint256 public constant GAMMA_Y2 =
         8495653923123431417604973247489272438418190587263600148770280649306958101930;
     uint256 public constant DELTA_X1 =
-        16761147722938806341748410332575884094418462067457456342713314850528615568096;
+        16210404754094276113975296764860327534173683800369455543796016367948608062755;
     uint256 public constant DELTA_X2 =
-        2465990247563250205439046172503829739121051660365321278234013013033741576381;
+        6875931076435173182994840134831379888331803502134511652826926512421379034346;
     uint256 public constant DELTA_Y1 =
-        19015955515761472580135178664261727427467649533597409502457523075478488705180;
+        11820144712283037300215485230371484012088958816720871367999117492499356715253;
     uint256 public constant DELTA_Y2 =
-        8044799192944876699442333376266196827363843942710196752089333776885557811899;
+        6699015160304862424620454973535669424690480804063579306980487732661212019283;
 
     uint256 public constant IC0_X =
-        5954766214921040520521011620453990320723595660029934145665910669969019997015;
+        14631975501479898720634249308255742317396654721284701147260158008058274373711;
     uint256 public constant IC0_Y =
-        7291207514954311341709090599704573775913781467909191664925443998589947708159;
+        10197269015798883441235558494884769082931095937122614351605403791919283939664;
     uint256 public constant IC1_X =
-        10956531203243250209772355912527198112888108391171757419599002013376016952519;
+        20629082760178364321614381808539528753702144190150362356829038419441945911921;
     uint256 public constant IC1_Y =
-        3036728369014135229567967120757699601701153417997412222986889478795630266173;
+        19806232464498807369334826882035892308792296192482039831073539208322389244021;
     uint256 public constant IC2_X =
-        12644173272001619782420179135788282252311883282329455108754899441292005834364;
+        7949417173222101217981578148687145311316187134973327477228031263545113971131;
     uint256 public constant IC2_Y =
-        17243920923199172721822156730004814185019738148887380918712104060770725085333;
+        5626194013642825392393146453192852538606674882859383906074070283206117546204;
     uint256 public constant IC3_X =
-        14571050816985280304717341331796169438155974603294396978511957135290337133350;
+        293045370614287691597408619474336110202727625799143816376516661333060005372;
     uint256 public constant IC3_Y =
-        16294830912333295254050963506269418868460777647969612640645662082231972390427;
+        17995971351279809662305946934169415842007537589299453317885819739898729690317;
     
-    /// @dev memory pointer sizes
-    uint16 public constant P_PUBLIC_SIGNALS_ACCUMULATOR_SIZE = 128;
-    uint16 public constant P_TOTAL_SIZE = 896;
+    /// @dev memory pointer size
+    uint256 public constant P_TOTAL_SIZE = 768;
 
     function verifyProof(
         uint256[2] memory pointA_,
@@ -68,33 +70,26 @@ contract WithdrawGroth16Verifier {
     ) public view returns (bool verified_) {
         assembly {
             function checkField(signal_) -> res_ {
-                res_ := lt(signal_, BASE_FIELD_SIZE)
+                res_ := lt(signal_, SCALAR_FIELD_SIZE)
             }
 
-            function g1MulAdd(pR_, x_, y_, s_) -> res_ {
-                let pointer_ := mload(64) // free pointer
+            function g1MulAdd(pointer_, x_, y_, s_) -> res_ {
+                mstore(add(pointer_, 64), x_)
+                mstore(add(pointer_, 96), y_)
+                mstore(add(pointer_, 128), s_)
 
-                mstore(pointer_, x_)
-                mstore(add(pointer_, 32), y_)
-                mstore(add(pointer_, 64), s_)
-
-                res_ := staticcall(6000, 7, pointer_, 96, pointer_, 64) // ecMul
+                res_ := staticcall(6000, 7, add(pointer_, 64), 96, add(pointer_, 64), 64) // ecMul
                 res_ := and(res_, gt(returndatasize(), 0)) // check that multiplication succeeded
 
                 if iszero(res_) {
                     leave
                 }
 
-                mstore(add(pointer_, 64), mload(pR_))
-                mstore(add(pointer_, 96), mload(add(pR_, 32)))
-
-                res_ := staticcall(150, 6, pointer_, 128, pR_, 64) // ecAdd
+                res_ := staticcall(150, 6, pointer_, 128, pointer_, 64) // ecAdd
                 res_ := and(res_, gt(returndatasize(), 0)) // check that addition succeeded
             }
 
             function checkPairing(pA_, pB_, pC_, pubSignals_, pointer_) -> res_ {
-                let pPairing_ := add(pointer_, P_PUBLIC_SIGNALS_ACCUMULATOR_SIZE)
-
                 mstore(pointer_, IC0_X)
                 mstore(add(pointer_, 32), IC0_Y)
 
@@ -109,51 +104,47 @@ contract WithdrawGroth16Verifier {
                     leave
                 }
                 
+                /// @dev gamma2
+                mstore(add(pointer_, 64), GAMMA_X1)
+                mstore(add(pointer_, 96), GAMMA_X2)
+                mstore(add(pointer_, 128), GAMMA_Y1)
+                mstore(add(pointer_, 160), GAMMA_Y2)
+
                 /// @dev -A
-                mstore(pPairing_, mload(pA_))
+                mstore(add(pointer_, 192), mload(pA_))
                 mstore(
-                    add(pPairing_, 32),
+                    add(pointer_, 224),
                     mod(sub(BASE_FIELD_SIZE, mload(add(pA_, 32))), BASE_FIELD_SIZE)
                 )
 
                 /// @dev B
-                mstore(add(pPairing_, 64), mload(mload(pB_)))
-                mstore(add(pPairing_, 96), mload(add(mload(pB_), 32)))
-                mstore(add(pPairing_, 128), mload(mload(add(pB_, 32))))
-                mstore(add(pPairing_, 160), mload(add(mload(add(pB_, 32)), 32)))
+                mstore(add(pointer_, 256), mload(mload(pB_)))
+                mstore(add(pointer_, 288), mload(add(mload(pB_), 32)))
+                mstore(add(pointer_, 320), mload(mload(add(pB_, 32))))
+                mstore(add(pointer_, 352), mload(add(mload(add(pB_, 32)), 32)))
 
                 /// @dev alpha1
-                mstore(add(pPairing_, 192), ALPHA_X)
-                mstore(add(pPairing_, 224), ALPHA_Y)
+                mstore(add(pointer_, 384), ALPHA_X)
+                mstore(add(pointer_, 416), ALPHA_Y)
 
                 /// @dev beta2
-                mstore(add(pPairing_, 256), BETA_X1)
-                mstore(add(pPairing_, 288), BETA_X2)
-                mstore(add(pPairing_, 320), BETA_Y1)
-                mstore(add(pPairing_, 352), BETA_Y2)
-
-                /// @dev public signals
-                mstore(add(pPairing_, 384), mload(pointer_))
-                mstore(add(pPairing_, 416), mload(add(pointer_, 32)))
-
-                /// @dev gamma2
-                mstore(add(pPairing_, 448), GAMMA_X1)
-                mstore(add(pPairing_, 480), GAMMA_X2)
-                mstore(add(pPairing_, 512), GAMMA_Y1)
-                mstore(add(pPairing_, 544), GAMMA_Y2)
+                mstore(add(pointer_, 448), BETA_X1)
+                mstore(add(pointer_, 480), BETA_X2)
+                mstore(add(pointer_, 512), BETA_Y1)
+                mstore(add(pointer_, 544), BETA_Y2)
 
                 /// @dev C
-                mstore(add(pPairing_, 576), mload(pC_))
-                mstore(add(pPairing_, 608), mload(add(pC_, 32)))
+                mstore(add(pointer_, 576), mload(pC_))
+                mstore(add(pointer_, 608), mload(add(pC_, 32)))
 
                 /// @dev delta2
-                mstore(add(pPairing_, 640), DELTA_X1)
-                mstore(add(pPairing_, 672), DELTA_X2)
-                mstore(add(pPairing_, 704), DELTA_Y1)
-                mstore(add(pPairing_, 736), DELTA_Y2)
+                mstore(add(pointer_, 640), DELTA_X1)
+                mstore(add(pointer_, 672), DELTA_X2)
+                mstore(add(pointer_, 704), DELTA_Y1)
+                mstore(add(pointer_, 736), DELTA_Y2)
 
-                res_ := staticcall(181000, 8, pPairing_, 768, pPairing_, 32) // ecPairing
-                res_ := and(res_, mload(pPairing_)) // check that pairing succeeded
+                res_ := staticcall(181000, 8, pointer_, 768, pointer_, 32) // ecPairing
+                res_ := and(res_, mload(pointer_)) // check that pairing succeeded
             }
 
             let pointer_ := mload(64) // free pointer
@@ -166,7 +157,7 @@ contract WithdrawGroth16Verifier {
             verified_ := and(verified_, checkField(mload(add(publicSignals_, 64))))
             
             /// @dev check pairings
-            if not(iszero(verified_)) {
+            if verified_ {
                 verified_ := checkPairing(pointA_, pointB_, pointC_, publicSignals_, pointer_)
             }
         }

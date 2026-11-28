@@ -1,44 +1,31 @@
-FROM node:18-slim
+# Workshop environment: Node.js LTS + native circom compiler.
+# Build for both architectures (Intel/Windows and Apple Silicon/ARM):
+#   docker buildx build --platform linux/amd64,linux/arm64 -t vani0xff/zk-workshop:latest --push .
 
-WORKDIR /app
+# ---- Stage 1: build circom from source (official iden3 repo, pinned tag) ----
+FROM rust:1-slim-bookworm AS circom-builder
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    git \
-    curl \
-    wget \
-    pkg-config \
-    libssl-dev \
-    cmake \
+# Must match `zkit.compilerVersion` in hardhat.config.ts
+ARG CIRCOM_VERSION=v2.2.2
+
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Rust
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-ENV PATH="/root/.cargo/bin:${PATH}"
+RUN git clone --depth 1 --branch ${CIRCOM_VERSION} https://github.com/iden3/circom.git /circom \
+    && cargo install --locked --path /circom/circom --root /out \
+    && /out/bin/circom --version
 
-# Install circom
-RUN git clone https://github.com/iden3/circom.git && \
-    cd circom && \
-    git checkout v2.2.0 && \
-    cargo build --release && \
-    cargo install --path circom && \
-    cd .. && \
-    rm -rf circom && \
-    # Verify installation
-    circom --version
+# ---- Stage 2: runtime ----
+FROM node:24-slim
 
-# Copy package files
-COPY package*.json ./
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install dependencies
-RUN npm install
+COPY --from=circom-builder /out/bin/circom /usr/local/bin/circom
+RUN circom --version
 
-# Copy the rest of the code
-COPY . .
-
-# Set up working directory for students
-RUN mkdir -p /workspace
+# The repository is mounted here at runtime (docker run -v $(pwd):/workspace ...).
+# Dependencies are installed into the mounted folder with `npm ci` (see README).
 WORKDIR /workspace
 
 CMD ["/bin/bash"]

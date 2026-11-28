@@ -1,5 +1,4 @@
 import { randomBytes } from "crypto";
-import { bigint } from "hardhat/internal/core/params/argumentTypes";
 import { buildPedersenHash, PedersenHash } from "circomlibjs";
 
 const BYTES_SIZE = 31; // 248 bits, Whitepaper parameter

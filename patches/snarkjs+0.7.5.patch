@@ -1,0 +1,57 @@
+diff --git a/node_modules/snarkjs/build/cli.cjs b/node_modules/snarkjs/build/cli.cjs
+index 13dd140..05d357b 100755
+--- a/node_modules/snarkjs/build/cli.cjs
++++ b/node_modules/snarkjs/build/cli.cjs
+@@ -6084,10 +6084,12 @@ async function wtnsCalculate$1(_input, wasmFileName, wtnsFileName, options) {
+         await writeBin(fdWtns, w, wc.prime);
+         await fdWtns.close();
+     } else {
+-        const fdWtns = await fastFile__namespace.createOverride(wtnsFileName);
+-
++        // Compute the witness before opening the output file, so a failing
++        // constraint does not leak an open FileHandle (fatal on Node >= 26).
+         const w = await wc.calculateWTNSBin(input);
+ 
++        const fdWtns = await fastFile__namespace.createOverride(wtnsFileName);
++
+         await fdWtns.write(w);
+         await fdWtns.close();
+     }
+diff --git a/node_modules/snarkjs/build/main.cjs b/node_modules/snarkjs/build/main.cjs
+index 5a91ec6..8951cad 100644
+--- a/node_modules/snarkjs/build/main.cjs
++++ b/node_modules/snarkjs/build/main.cjs
+@@ -1274,10 +1274,12 @@ async function wtnsCalculate(_input, wasmFileName, wtnsFileName, options) {
+         await writeBin(fdWtns, w, wc.prime);
+         await fdWtns.close();
+     } else {
+-        const fdWtns = await fastFile__namespace.createOverride(wtnsFileName);
+-
++        // Compute the witness before opening the output file, so a failing
++        // constraint does not leak an open FileHandle (fatal on Node >= 26).
+         const w = await wc.calculateWTNSBin(input);
+ 
++        const fdWtns = await fastFile__namespace.createOverride(wtnsFileName);
++
+         await fdWtns.write(w);
+         await fdWtns.close();
+     }
+diff --git a/node_modules/snarkjs/src/wtns_calculate.js b/node_modules/snarkjs/src/wtns_calculate.js
+index 0248e8f..91914e5 100644
+--- a/node_modules/snarkjs/src/wtns_calculate.js
++++ b/node_modules/snarkjs/src/wtns_calculate.js
+@@ -40,10 +40,12 @@ export default async function wtnsCalculate(_input, wasmFileName, wtnsFileName,
+         await wtnsUtils.writeBin(fdWtns, w, wc.prime);
+         await fdWtns.close();
+     } else {
+-        const fdWtns = await fastFile.createOverride(wtnsFileName);
+-
++        // Compute the witness before opening the output file, so a failing
++        // constraint does not leak an open FileHandle (fatal on Node >= 26).
+         const w = await wc.calculateWTNSBin(input);
+ 
++        const fdWtns = await fastFile.createOverride(wtnsFileName);
++
+         await fdWtns.write(w);
+         await fdWtns.close();
+     }

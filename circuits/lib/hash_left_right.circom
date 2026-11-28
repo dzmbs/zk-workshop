@@ -5,7 +5,7 @@ include "../../node_modules/circomlib/circuits/mimcsponge.circom";
 // The circuit should take two inputs (left and right) and output their combined hash.
 //
 // Hint: MiMCSponge takes number of inputs, number of outputs, and rounds as parameters
-// MiMCSponge(nInputs, nRounds, nOutputs) => use MimCSponge(2, 220, 1)
+// MiMCSponge(nInputs, nRounds, nOutputs) => use MiMCSponge(2, 220, 1)
 
 template HashLeftRight() {
     signal input left;
