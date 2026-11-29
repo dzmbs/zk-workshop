@@ -1,0 +1,9 @@
+[package]
+name = "mixer-program"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+alloy-sol-types = { workspace = true }
+sp1-zkvm = "6.10.0"
+mixer-lib = { path = "../lib" }

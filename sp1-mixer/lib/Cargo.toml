@@ -1,0 +1,8 @@
+[package]
+name = "mixer-lib"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+alloy-sol-types = { workspace = true }
+sha2 = { workspace = true }
