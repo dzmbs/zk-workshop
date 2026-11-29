@@ -439,3 +439,7 @@ npx hardhat zkit verifiers
 # Deploy and test the contract
 npx hardhat run scripts/withdraw.ts
 ```
+
+## Same mixer in SP1
+
+[`sp1-mixer/`](sp1-mixer) proves the same withdraw statement, but written as plain Rust and proved with the [SP1 zkVM](https://docs.succinct.xyz/) instead of a circom circuit. No constraints to write: the zkVM proves the program ran correctly. It's slower and needs way more RAM (Groth16 proof takes ~224 s vs 0.77 s with circom), but the on-chain proof is about the same size. See its [README](sp1-mixer/README.md) for how to run it and the full numbers.
